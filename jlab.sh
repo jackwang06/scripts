@@ -6,8 +6,8 @@ usage() {
     cat <<'EOF'
 用法：jlab.sh
 
-在当前项目或从主目录选择的项目中启动已有的 JupyterLab。
-本脚本不会创建虚拟环境或安装依赖。
+在当前项目或从主目录选择的项目中，通过 uv 启动 JupyterLab。
+Jupyter 组件会临时叠加到项目环境，不会写入项目的依赖声明。
 EOF
 }
 
@@ -30,26 +30,17 @@ ask_yes_no() {
 start_jupyter_here() {
     echo "🚀 正在使用项目目录: $PWD"
 
-    if [[ -x ./.venv/bin/jupyter ]]; then
-        ./.venv/bin/jupyter lab --no-browser --ip=127.0.0.1
-        return
+    if ! command -v uv >/dev/null 2>&1; then
+        echo "❌ 未找到 uv，请先安装 uv 并确保它在 PATH 中。" >&2
+        exit 1
     fi
 
-    if [[ -f pyproject.toml ]] && command -v uv >/dev/null 2>&1; then
-        if uv run --no-sync python -m jupyterlab --version >/dev/null 2>&1; then
-            uv run --no-sync python -m jupyterlab --no-browser --ip=127.0.0.1
-            return
-        fi
-    fi
-
-    if command -v jupyter >/dev/null 2>&1; then
+    echo "🧩 正在通过 uv 临时加载 JupyterLab，并保留当前项目依赖。"
+    exec uv run \
+        --with jupyterlab \
+        --with notebook \
+        --with ipykernel \
         jupyter lab --no-browser --ip=127.0.0.1
-        return
-    fi
-
-    echo "❌ 当前项目中未检测到可用的 JupyterLab。"
-    echo "可在 uv 项目中执行：uv add jupyterlab notebook ipykernel"
-    exit 1
 }
 
 choose_project_from_home() {
