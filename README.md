@@ -8,7 +8,7 @@
 | 脚本 | 用途 | 主要依赖 |
 | --- | --- | --- |
 | `cop.sh` | 创建 uv Python 项目并按需启动 JupyterLab | Bash、uv |
-| `jlab.sh` | 在已有环境中启动 JupyterLab | Bash、uv 或 jupyter |
+| `jlab.sh` | 用 uv 临时叠加 Jupyter 组件并加载项目环境 | Bash、uv |
 | `gitcl.sh` | 交互式克隆 Git 仓库 | Bash、Git |
 | `gitls.sh` | 列出 Token 所属账号拥有的 GitHub 仓库 | Bash、Python 3 |
 | `gitdel.sh` | 经过三次确认后永久删除 GitHub 仓库 | Bash、Python 3 |
@@ -55,6 +55,15 @@ export GITHUB_TOKEN="your-token"
 # 只使用 uv 本地缓存
 ./cop.sh demo offline
 ```
+
+### 启动 JupyterLab
+
+```bash
+./jlab.sh
+```
+
+`jlab.sh` 使用 `uv run --with` 从 uv 的共享缓存临时提供 JupyterLab、Notebook
+和 ipykernel。它不会把这些工具加入项目依赖，但仍会加载所选 uv 项目的依赖。
 
 ### 克隆仓库
 
